@@ -1,1 +1,32 @@
-# Slope-Copy
+# Turbo Tumble 🏐
+
+A bright, speedy 3D downhill ball game that runs right in your browser. Roll down an endless
+sky-high track, dodge the blocks, fly over the gaps, and don't fall off!
+
+## Play
+
+Open `index.html` in any modern browser (Chrome, Edge, Firefox, Safari). Double-clicking the
+file works fine, and you don't need to install anything.
+
+| Action | Keyboard | Phone / tablet |
+| --- | --- | --- |
+| Steer left | `←` or `A` | Hold the left side of the screen |
+| Steer right | `→` or `D` | Hold the right side of the screen |
+| Start / restart | `Space` or `Enter` | Tap |
+| Pause | `P` or `Esc` | Pause button |
+| Mute | `M` | Speaker button |
+
+## How it works
+
+- The ball keeps speeding up, so it gets harder the farther you go.
+- Every 500 m you roll into a new zone with fresh colors: Peach Sunset, Mint Lagoon,
+  Grape Galaxy, Lemon Fizz and Berry Storm.
+- Watch for sliding blocks, skinny bridges, zigzags, big jumps and hop pads.
+- Every level is made up on the fly, so no two runs are the same. The level maker always leaves
+  you an open lane you can reach in time.
+- Your best distance is saved in your browser.
+
+## Files
+
+- `index.html` is the whole game: the 3D world, physics, sounds and menus.
+- `three.min.js` is [three.js](https://threejs.org) r149 (MIT license), the 3D engine it uses.
