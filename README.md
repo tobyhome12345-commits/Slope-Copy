@@ -16,10 +16,22 @@ file works fine, and you don't need to install anything.
 | Pause | `P` or `Esc` | Pause button |
 | Mute | `M` | Speaker button |
 
+## Difficulty modes
+
+Pick a mode on the title screen (click it, use `←` `→`, or press `1` `2` `3`).
+
+| Mode | Ball | Hitbox | Top speed | Tracks |
+| --- | --- | --- | --- | --- |
+| Easy | Small | Smaller than the ball (forgiving) | 144 km/h | Wide |
+| Normal | Medium | A little smaller than the ball | 180 km/h | Medium |
+| Hard | Big | Exactly the ball | 216 km/h | Skinny, packed with blocks |
+
+Each mode keeps its own best score. On every mode, the open gaps between blocks are sized for
+that mode's ball, so even Hard always has a way through.
+
 ## How it works
 
-- It starts fast (about 80 km/h) and keeps speeding up to over 200 km/h. Tracks get skinnier and
-  the blocks pile up the farther you go. Good luck getting past 1,000 m!
+- The ball keeps speeding up, tracks get skinnier and the blocks pile up the farther you go.
 - Every 500 m you roll into a new zone with fresh colors: Peach Sunset, Mint Lagoon,
   Grape Galaxy, Lemon Fizz and Berry Storm.
 - Watch for sliding blocks, skinny bridges, zigzags, big jumps and hop pads.
