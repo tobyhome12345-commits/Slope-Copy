@@ -29,6 +29,22 @@ Pick a mode on the title screen (click it, use `←` `→`, or press `1` `2` `3`
 Each mode keeps its own best score. On every mode, the open gaps between blocks are sized for
 that mode's ball, so even Hard always has a way through.
 
+## Ball types
+
+Pick a ball on the title screen (click it, or use `↑` `↓`). Each ball's size and speed are
+compared with the current mode's normal ball, so a Zoomer on Hard is still bigger than a Zoomer
+on Easy.
+
+| Ball | Size | Speed | Steering | Trade-off |
+| --- | --- | --- | --- | --- |
+| Marble | 55% | 135% | Extra nimble | Lots of wiggle room, very little time to react |
+| Zoomer | 70% | 120% | Nimble | Small and speedy |
+| Classic | 100% | 100% | Normal | The all-rounder |
+| Boulder | 150% | 80% | Heavy | More time to react, tighter squeezes |
+| Moon | 170% | 70% | Heaviest | Slowest, but the gaps feel tiny |
+
+Your best score for each mode remembers which ball you used.
+
 ## How it works
 
 - The ball keeps speeding up, tracks get skinnier and the blocks pile up the farther you go.

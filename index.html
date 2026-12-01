@@ -47,7 +47,18 @@ body{background:var(--plum);color:var(--ink);font:500 16px/1.4 var(--font);overf
 .mode:hover{background:rgba(255,255,255,.14)}
 .mode[aria-checked=true]{background:var(--c);color:var(--plum)}
 .mode:focus-visible,.btn2:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.tip{margin:0;font-size:15px;padding:6px 14px;border-radius:999px}
+.tip{margin:0;font-size:15px;line-height:1.45;padding:6px 16px;border-radius:16px}
+.balls{display:flex;gap:2px;padding:4px;border-radius:20px}
+.ball{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;width:66px;height:72px;padding:6px 2px 8px;font:600 13px/1 var(--font);color:#fff;background:transparent;border:0;border-radius:16px;cursor:pointer;transition:background .12s,color .12s}
+.ball:hover{background:rgba(255,255,255,.14)}
+.ball[aria-checked=true]{background:#fff;color:var(--plum)}
+.ball:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sw{width:var(--d);height:var(--d);border-radius:50%;flex:none;box-shadow:inset -3px -4px 0 rgba(0,0,0,.18)}
+.sw-classic{background:conic-gradient(#ff4d6d 0 25%,#ffd23f 0 50%,#2ec4b6 0 75%,#7b5cff 0)}
+.sw-zoomer{background:linear-gradient(90deg,#ff3b3b 0 30%,#ffd23f 30% 36%,#fff 36% 64%,#ffd23f 64% 70%,#ff3b3b 70%)}
+.sw-boulder{background:radial-gradient(circle at 35% 30%,#b8ad9f,#7a6f66 75%);border-radius:46% 54% 50% 50%/52% 48% 55% 45%}
+.sw-marble{background:radial-gradient(circle at 32% 28%,#fff 0 9%,#5fe1ff 22%,#1f5bff 78%)}
+.sw-moon{background:radial-gradient(circle at 30% 38%,#b3aecb 0 11%,transparent 12%),radial-gradient(circle at 66% 62%,#b3aecb 0 15%,transparent 16%),radial-gradient(circle at 62% 24%,#c9c4dc 0 8%,transparent 9%),radial-gradient(circle at 35% 30%,#f4f2fb,#c3bed8 78%)}
 .tagm{display:inline-block;background:var(--c);color:var(--plum);font-weight:700;border-radius:6px;padding:0 6px;margin-right:4px}
 .btn2{font:600 17px/1 var(--font);color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:13px 24px;cursor:pointer}
 .btn2:hover{background:rgba(255,255,255,.24)}
@@ -75,7 +86,8 @@ kbd{font:600 14px var(--font);background:rgba(255,255,255,.2);border-radius:6px;
 .pad.on{background:rgba(255,77,109,.8);transform:scale(1.08)}
 .pad svg{width:34px;height:34px}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-size:18px}
-@media (max-width:420px){#scoreBox{min-width:0;padding:6px 12px 8px}.btn{padding:16px 40px}.mode{padding:0 16px}}
+@media (max-width:420px){#scoreBox{min-width:0;padding:6px 12px 8px}.btn{padding:16px 40px}.mode{padding:0 16px}.ball{width:62px}.tip{font-size:14px}}
+@media (max-height:700px){.tag{display:none}.keys{font-size:14px;line-height:1.45}}
 @media (min-aspect-ratio:21/20){#title{align-items:flex-start;justify-content:center;gap:clamp(14px,4vh,36px);text-align:left;padding-left:max(6vw,16px,env(safe-area-inset-left,0px))}#title .logo{margin:0}.bottom{align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){#newBest,#scoreBox.pop{animation:none}}
 </style>
@@ -109,9 +121,10 @@ kbd{font:600 14px var(--font);background:rgba(255,255,255,.2);border-radius:6px;
       <button class="mode" role="radio" data-mode="normal" style="--c:var(--normal)">Normal</button>
       <button class="mode" role="radio" data-mode="hard" style="--c:var(--hard)">Hard</button>
     </div>
-    <p id="modeTip" class="tip glass">Medium ball, up to 180 km/h</p>
+    <div id="balls" class="balls glass" role="radiogroup" aria-label="Ball"></div>
+    <p class="tip glass"><span id="tipMode"></span><br><span id="tipBall"></span></p>
     <button id="playBtn" class="btn">Play</button>
-    <p class="keys glass">Steer with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd><br>On a phone, hold the left or right side<span id="titleBest" hidden><br>Best on <span id="titleMode">Normal</span>: <b id="titleBestN">0</b> m</span></p>
+    <p class="keys glass">Steer with <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd><br>On a phone, hold the left or right side<span id="titleBest" hidden><br>Best on <span id="titleMode">Normal</span>: <b id="titleBestN">0</b> m<span id="titleBestBall"></span></span></p>
   </div>
 </div>
 
@@ -122,7 +135,7 @@ kbd{font:600 14px var(--font);background:rgba(255,255,255,.2);border-radius:6px;
     <div id="newBest" hidden>New best!</div>
     <p><span id="overMode" class="tagm">Normal</span> best: <b id="bestOver">0</b> m</p>
     <button id="againBtn" class="btn">Roll again</button>
-    <button id="menuBtn" class="btn2">Change mode</button>
+    <button id="menuBtn" class="btn2">Change ball or mode</button>
     <p class="hint"><kbd>Space</kbd> to roll again, <kbd>Esc</kbd> for the menu</p>
   </div>
 </div>
@@ -151,25 +164,36 @@ const RIM = 0.3, TILE = 3;           // edge stripe width, stripe length
 // Difficulty modes. Ball size (R) and hitbox (hit x R) change, and the level maker sizes
 // every open lane for that ball so even Hard always has a way through.
 const MODES = {
-  easy:   {name: 'Easy',   tip: 'Small ball, forgiving hitbox, up to 144 km/h', R: 0.4, hit: 0.8, v0: 16, vmax: 40, acc: 0.011, dLen: 2600,
+  easy:   {name: 'Easy',   tip: 'Easy: smaller balls, forgiving hitbox, wide tracks', R: 0.4, hit: 0.8, v0: 16, vmax: 40, acc: 0.011, dLen: 2600,
            w: [9.2, 6.2], lane: 1.3, space: [1.05, 0.65, 1.35, 0.85], wall: [0.1, 0.25], fillP: [0.5, 0.3], slide: [0.2, 0.08, 0.2],
            gap: [5, 7, 5], hop: [3.5, 5, 3], pad: [4.4, 6.2], bridge: [3.8, 2.9], drift: [6, 5], driftBlocks: [0.4, 0.4], zigBlocks: 0.3, runway: [74, 9.5]},
-  normal: {name: 'Normal', tip: 'Medium ball, up to 180 km/h', R: 0.5, hit: 0.9, v0: 19, vmax: 50, acc: 0.015, dLen: 1800,
+  normal: {name: 'Normal', tip: 'Normal: regular balls, fair hitbox', R: 0.5, hit: 0.9, v0: 19, vmax: 50, acc: 0.015, dLen: 1800,
            w: [8.4, 5.0], lane: 1.15, space: [0.9, 0.5, 1.15, 0.7], wall: [0.18, 0.3], fillP: [0.6, 0.3], slide: [0.12, 0.12, 0.25],
            gap: [5.5, 8.5, 7], hop: [3.8, 6, 3.5], pad: [3.8, 5.6], bridge: [3.4, 2.5], drift: [7, 6], driftBlocks: [0.5, 0.4], zigBlocks: 0.45, runway: [64, 8.5]},
-  hard:   {name: 'Hard',   tip: 'Big ball, exact hitbox, up to 216 km/h', R: 0.6, hit: 1.0, v0: 22, vmax: 60, acc: 0.02, dLen: 1300,
+  hard:   {name: 'Hard',   tip: 'Hard: bigger balls, exact hitbox, skinny tracks', R: 0.6, hit: 1.0, v0: 22, vmax: 60, acc: 0.02, dLen: 1300,
            w: [7.6, 4.4], lane: 1.15, space: [0.75, 0.4, 1.0, 0.58], wall: [0.25, 0.35], fillP: [0.7, 0.3], slide: [0.08, 0.15, 0.3],
            gap: [6, 10, 8], hop: [4, 7, 4], pad: [3.2, 5.2], bridge: [3.0, 2.1], drift: [8, 7], driftBlocks: [0.6, 0.4], zigBlocks: 0.6, runway: [54, 8]}
 };
 const MODE_KEYS = ['easy', 'normal', 'hard'];
-let modeKey = 'normal', M = MODES.normal;
+// Ball types change size, speed and steering compared with the mode's default ball.
+// Big balls get more time to react but a tighter squeeze; small balls get room to wiggle but less time.
+const BALLS = {
+  marble:  {name: 'Marble',  blurb: '45% smaller, 35% faster', size: 0.55, speed: 1.35, steer: 1.15, bits: ['#1f5bff', '#5fe1ff', '#ffffff']},
+  zoomer:  {name: 'Zoomer',  blurb: '30% smaller, 20% faster', size: 0.7,  speed: 1.2,  steer: 1.1,  bits: ['#ff3b3b', '#ffd23f', '#ffffff']},
+  classic: {name: 'Classic', blurb: 'the all-rounder',         size: 1,    speed: 1,    steer: 1,    bits: ['#ff4d6d', '#ffd23f', '#2ec4b6', '#7b5cff', '#ffffff']},
+  boulder: {name: 'Boulder', blurb: '50% bigger, 20% slower',  size: 1.5,  speed: 0.8,  steer: 0.9,  bits: ['#9a8f84', '#7a6f66', '#b8ad9f']},
+  moon:    {name: 'Moon',    blurb: '70% bigger, 30% slower',  size: 1.7,  speed: 0.7,  steer: 0.85, bits: ['#e4e1f0', '#b3aecb', '#8f89ab']}
+};
+const BALL_KEYS = Object.keys(BALLS);              // smallest to biggest
+let modeKey = 'normal', M = MODES.normal, ballKey = 'classic', B = BALLS.classic;
 let R = M.R, HIT = M.R * M.hit, V0 = M.v0, VMAX = M.vmax, ACC = M.acc;   // ball radius, hitbox radius, speeds
+let STEER = 1, LANE = M.lane;                      // steering strength, half-width of the open lane in each block row
 const LAT_GRIP = 5, LAT_DAMP = 13;   // steering builds up over ~0.2 s and stops quickly when you let go
 const ZONE_LEN = 500, AHEAD = 300, BEHIND = 25;
-const CAM_UP = 3.7, CAM_BACK = 6.6;   // camera sits above and behind the ball
+const CAM_UP = 3.7, CAM_BACK = 6.6;   // camera sits above and behind the ball (further for big balls)
 
 const speedAt = s => Math.min(VMAX, V0 + ACC * Math.max(0, s));
-const latMaxAt = v => 8.5 + (v - V0) * 0.22;
+const latMaxAt = v => (8.5 + (v - V0) * 0.22) * STEER;
 const diffAt = s => Math.min(1, Math.max(0, s) / M.dLen);
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -213,7 +237,7 @@ function resize() {
   camera.fov = fov = baseFov;
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+addEventListener('resize', () => { resize(); if (typeof measureTitle === 'function') measureTitle(); });
 resize();
 
 // sky dome with a soft gradient, plus a big friendly sun
@@ -243,8 +267,57 @@ function ballTexture() {
   g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 26); g.fillRect(0, 230, 512, 26);
   const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
 }
+function paintTexture(draw) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  draw(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+function boulderGeometry() {
+  const geo = new THREE.IcosahedronGeometry(1, 1), pos = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {             // lumpy, but the same lump for the same corner
+    v.fromBufferAttribute(pos, i);
+    v.multiplyScalar(1 + 0.08 * Math.sin(v.x * 7.3 + v.y * 3.1) * Math.cos(v.z * 5.7 - v.x * 2.3));
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  const tones = ['#9a8f84', '#857a70', '#a89c90', '#7a6f66'].map(c => new THREE.Color(c)), col = [];
+  for (let f = 0; f < pos.count / 3; f++) { const c = tones[(f * 7 + (f >> 2)) % 4]; for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b); }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  return geo;
+}
+const sphereGeo = new THREE.SphereGeometry(1, 32, 20);
+const BALL_MESH = {
+  classic: new THREE.Mesh(sphereGeo, new THREE.MeshPhongMaterial({map: ballTexture(), shininess: 70, specular: 0x555555})),
+  zoomer: new THREE.Mesh(sphereGeo, new THREE.MeshPhongMaterial({shininess: 90, specular: 0x777777, map: paintTexture(g => {
+    g.fillStyle = '#ff3b3b'; g.fillRect(0, 0, 512, 256);
+    for (const x0 of [0, 256]) { g.fillStyle = '#ffd23f'; g.fillRect(x0 + 18, 0, 80, 256); g.fillStyle = '#fff'; g.fillRect(x0 + 28, 0, 60, 256); g.fillStyle = '#2a1446'; g.fillRect(x0 + 56, 0, 4, 256); }
+  })})),
+  marble: new THREE.Mesh(sphereGeo, new THREE.MeshPhongMaterial({shininess: 140, specular: 0xffffff, map: paintTexture(g => {
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#5fe1ff'); gr.addColorStop(0.5, '#1f5bff'); gr.addColorStop(1, '#5fe1ff');
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+    g.lineCap = 'round';
+    for (let k = 0; k < 4; k++) {
+      g.strokeStyle = k % 2 ? 'rgba(120,240,255,.9)' : 'rgba(255,255,255,.9)'; g.lineWidth = k % 2 ? 6 : 10;
+      g.beginPath();
+      for (let x = 0; x <= 512; x += 8) { const y = 128 + 72 * Math.sin(x / 512 * Math.PI * 4 + k * 1.6) * Math.cos(x / 512 * Math.PI * 2 + k); x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    }
+  })})),
+  boulder: new THREE.Mesh(boulderGeometry(), new THREE.MeshLambertMaterial({vertexColors: true})),
+  moon: new THREE.Mesh(sphereGeo, new THREE.MeshLambertMaterial({map: paintTexture(g => {
+    g.fillStyle = '#e4e1f0'; g.fillRect(0, 0, 512, 256);
+    let q = 7;
+    const rnd = () => (q = q * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 34; i++) {
+      const cx = rnd() * 512, cy = 30 + rnd() * 196, r = 6 + rnd() * 22;
+      g.fillStyle = '#c9c4dc'; g.beginPath(); g.arc(cx, cy, r, 0, 6.283); g.fill();
+      g.fillStyle = '#b3aecb'; g.beginPath(); g.arc(cx + r * 0.15, cy + r * 0.15, r * 0.75, 0, 6.283); g.fill();
+    }
+  })}))
+};
 const ballGroup = new THREE.Group();
-const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshPhongMaterial({map: ballTexture(), shininess: 70, specular: 0x555555}));
+let ballMesh = BALL_MESH.classic;
 ballGroup.add(ballMesh);
 scene.add(ballGroup);
 
@@ -374,7 +447,7 @@ function addBlocks(sg, pad = 9) {
     const hw = lerp(sg.w0, sg.w1, t) / 2;
     const v = speedAt(sr);
     const reach = latMaxAt(v) * (sr - prev) / v * 0.4;
-    const lim = Math.max(0, hw - M.lane);
+    const lim = Math.max(0, hw - LANE);
     let o = first ? rand(-1, 1) * Math.min(reach, hw * 0.4) : gen.lane + rand(-reach, reach);
     o = clamp(o, -lim, lim);
     let gapMul = 1;
@@ -385,7 +458,7 @@ function addBlocks(sg, pad = 9) {
       gapMul = 1.4; first = true;
     } else {
       gen.lane = o;
-      const a = o - M.lane, b = o + M.lane, wall = Math.random() < M.wall[0] + M.wall[1] * d;
+      const a = o - LANE, b = o + LANE, wall = Math.random() < M.wall[0] + M.wall[1] * d;
       const n = fill(sg, sr, -hw, a, wall, d) + fill(sg, sr, b, hw, wall, d);
       if (!n) { if (a + hw > hw - b) fill(sg, sr, -hw, a, true, d); else fill(sg, sr, b, hw, true, d); }
       first = false;
@@ -479,17 +552,19 @@ function placeDeco(o, a, b) {
 /* ---------------- crash confetti ---------------- */
 const parts = [];
 const partGeo = new THREE.TetrahedronGeometry(0.2);
-const partMats = ['#ff4d6d', '#ffd23f', '#2ec4b6', '#7b5cff', '#ffffff'].map(c => new THREE.MeshLambertMaterial({color: c, emissive: new THREE.Color(c).multiplyScalar(0.3)}));
+const partMats = {};
+for (const k of BALL_KEYS) partMats[k] = BALLS[k].bits.map(c => new THREE.MeshLambertMaterial({color: c, emissive: new THREE.Color(c).multiplyScalar(0.3)}));
 for (let i = 0; i < 40; i++) {
-  const m = new THREE.Mesh(partGeo, partMats[i % partMats.length]);
+  const m = new THREE.Mesh(partGeo, partMats.classic[i % 5]);
   m.visible = false; scene.add(m);
   parts.push({m, vx: 0, vy: 0, vz: 0, life: 0, sc: 1});
 }
 function burst() {
-  const v = speedAt(s);
-  for (const p of parts) {
-    const a = rand(0, 6.283), sp = rand(4, 12);
-    p.life = rand(0.7, 1.4); p.sc = rand(0.7, 1.7);
+  const v = speedAt(s), mats = partMats[ballKey];
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i], a = rand(0, 6.283), sp = rand(4, 12);
+    p.m.material = mats[i % mats.length];
+    p.life = rand(0.7, 1.4); p.sc = rand(0.7, 1.7) * (0.6 + R * 0.8);
     p.vx = Math.cos(a) * sp * 0.9 + vx * 0.3; p.vy = rand(0.2, 1) * sp + 3; p.vz = Math.sin(a) * sp * 0.6 - v * 0.35;
     p.m.position.set(x, y, -s); p.m.visible = true;
   }
@@ -553,7 +628,7 @@ const store = {
 let state = 'title';                 // title | play | falling | dead | over | paused
 let s = 0, x = 0, y = 0, vx = 0, vy = 0, grounded = true, clock = 0;
 let deadT = 0, overT = 0, endKind = 'crash', fallY = 0, squash = 0, best = 0, zoneNo = 0, nextPop = 100;
-let bests = {easy: 0, normal: 0, hard: 0};
+let bests = {easy: 0, normal: 0, hard: 0}, bestBalls = {};
 let camX = 0, lookX = 0, camRelY = 3, lookRelY = 0, shake = 0, roll = 0;
 let rollS = 0, rollX = 0, shownScore = -1, shownSpeed = -1, scoreS = 0;
 const keys = {l: false, r: false};
@@ -564,9 +639,13 @@ const ui = {
   title: $('title'), titleBest: $('titleBest'), over: $('over'), overMsg: $('overMsg'), final: $('final'),
   bestOver: $('bestOver'), newBest: $('newBest'), paused: $('paused'), toast: $('toast'),
   padL: $('padL'), padR: $('padR'), waves: $('waves'), cross: $('cross'), mute: $('muteBtn'),
-  modeTag: $('modeTag'), modeTip: $('modeTip'), overMode: $('overMode'), titleMode: $('titleMode'), titleBestN: $('titleBestN')
+  modeTag: $('modeTag'), tipMode: $('tipMode'), tipBall: $('tipBall'), overMode: $('overMode'), titleMode: $('titleMode'),
+  titleBestN: $('titleBestN'), titleBestBall: $('titleBestBall')
 };
 const modeBtns = [...document.querySelectorAll('.mode')];
+$('balls').innerHTML = BALL_KEYS.map(k => '<button class="ball" role="radio" data-ball="' + k + '"><span class="sw sw-' + k + '" style="--d:' +
+  Math.round(24 * BALLS[k].size) + 'px"></span>' + BALLS[k].name + '</button>').join('');
+const ballBtns = [...document.querySelectorAll('.ball')];
 const CRASH_MSG = ['Wipeout!', 'Splat!', 'Bonk!', 'Kaboom!', 'Ouch!'];
 const FALL_MSG = ['Whoops!', 'Bye bye, ball!', 'Into the sky!', 'So long!'];
 
@@ -584,35 +663,62 @@ function resetWorld() {
   for (const p of parts) { p.life = 0; p.m.visible = false; }
   for (const o of decos) placeDeco(o, s + 15, s + AHEAD);
   camX = lookX = x + (state === 'title' ? titleShift() : 0);
-  camRelY = (y - -SLOPE * s) + CAM_UP;
-  lookRelY = (y - -SLOPE * s) - 18 * SLOPE - 0.2;
+  camRelY = (y - -SLOPE * s) + camUp();
+  lookRelY = lookWant(y, -SLOPE * s);
 }
 
+// work out the ball's size, hitbox, speed and how wide the open lanes are for this mode + ball
+function applyConfig() {
+  R = M.R * B.size; HIT = R * M.hit;
+  V0 = M.v0 * B.speed; VMAX = M.vmax * B.speed; ACC = M.acc * B.speed; STEER = B.steer;
+  const modeHit = M.R * M.hit;
+  const room = Math.max(0.35, (M.lane - modeHit) - (HIT - modeHit) * 0.5);   // wiggle room either side of the ball
+  LANE = HIT + room;
+  const mesh = BALL_MESH[ballKey];
+  if (mesh !== ballMesh) { ballGroup.remove(ballMesh); ballMesh = mesh; ballGroup.add(ballMesh); }
+  ballMesh.scale.setScalar(R);
+}
+function refreshMenu() {
+  const col = 'var(--' + modeKey + ')';
+  for (const b of modeBtns) b.setAttribute('aria-checked', b.dataset.mode === modeKey ? 'true' : 'false');
+  for (const b of ballBtns) b.setAttribute('aria-checked', b.dataset.ball === ballKey ? 'true' : 'false');
+  for (const el of [ui.modeTag, ui.overMode]) { el.textContent = M.name; el.style.setProperty('--c', col); }
+  ui.tipMode.textContent = M.tip;
+  ui.tipBall.textContent = B.name + ': ' + B.blurb + ', up to ' + Math.round(VMAX * 3.6) + ' km/h';
+  best = bests[modeKey] || 0;
+  ui.titleMode.textContent = M.name;
+  ui.titleBestN.textContent = best;
+  ui.titleBestBall.textContent = BALLS[bestBalls[modeKey]] ? ' with ' + BALLS[bestBalls[modeKey]].name : '';
+  ui.titleBest.hidden = best <= 0;
+  ui.best.textContent = best;
+}
 function setMode(k) {
   if (!MODES[k]) k = 'normal';
   modeKey = k; M = MODES[k];
-  R = M.R; HIT = M.R * M.hit; V0 = M.v0; VMAX = M.vmax; ACC = M.acc;
-  ballMesh.scale.setScalar(R);
-  best = bests[k] || 0;
-  const col = 'var(--' + k + ')';
-  for (const b of modeBtns) b.setAttribute('aria-checked', b.dataset.mode === k ? 'true' : 'false');
-  for (const el of [ui.modeTag, ui.overMode]) { el.textContent = M.name; el.style.setProperty('--c', col); }
-  ui.modeTip.textContent = M.tip;
-  ui.titleMode.textContent = M.name;
-  ui.titleBestN.textContent = best;
-  ui.titleBest.hidden = best <= 0;
-  ui.best.textContent = best;
+  applyConfig(); refreshMenu();
   store.set('turbo-tumble-mode', k);
+}
+function setBall(k) {
+  if (!BALLS[k]) k = 'classic';
+  ballKey = k; B = BALLS[k];
+  applyConfig(); refreshMenu();
+  store.set('turbo-tumble-ball', k);
 }
 function chooseMode(k) {
   if (state !== 'title' || k === modeKey) return;
   setMode(k);
   resetWorld();                                     // rebuild the track and ball for the new mode
 }
+function chooseBall(k) {
+  if (state !== 'title' || k === ballKey) return;
+  setBall(k);
+  resetWorld();
+}
 function goTitle() {
   state = 'title';
   ui.over.hidden = ui.paused.hidden = ui.hud.hidden = true;
   ui.title.hidden = false;
+  measureTitle();
   keys.l = keys.r = false; pointers.clear();
   setMode(modeKey);
   resetWorld();
@@ -640,7 +746,11 @@ function startFall() {
 function gameOver() {
   state = 'over'; overT = 0;
   const sc = Math.floor(scoreS), nb = sc > best;
-  if (nb) { best = bests[modeKey] = sc; store.set('turbo-tumble-bests', JSON.stringify(bests)); sfx.best(); }
+  if (nb) {
+    best = bests[modeKey] = sc; bestBalls[modeKey] = ballKey;
+    store.set('turbo-tumble-bests', JSON.stringify(bests)); store.set('turbo-tumble-best-balls', JSON.stringify(bestBalls));
+    sfx.best(); refreshMenu();
+  }
   ui.final.textContent = sc;
   ui.bestOver.textContent = best;
   ui.best.textContent = best;
@@ -703,6 +813,9 @@ addEventListener('keydown', e => {
     if (k === 'ArrowLeft' || k === 'a' || k === 'A') { chooseMode(MODE_KEYS[Math.max(0, i - 1)]); e.preventDefault(); return; }
     if (k === 'ArrowRight' || k === 'd' || k === 'D') { chooseMode(MODE_KEYS[Math.min(2, i + 1)]); e.preventDefault(); return; }
     if (k === '1' || k === '2' || k === '3') { chooseMode(MODE_KEYS[+k - 1]); return; }
+    const j = BALL_KEYS.indexOf(ballKey);
+    if (k === 'ArrowUp' || k === 'w' || k === 'W') { chooseBall(BALL_KEYS[Math.min(BALL_KEYS.length - 1, j + 1)]); e.preventDefault(); return; }
+    if (k === 'ArrowDown' || k === 's' || k === 'S') { chooseBall(BALL_KEYS[Math.max(0, j - 1)]); e.preventDefault(); return; }
   }
   if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.l = true; e.preventDefault(); }
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.r = true; e.preventDefault(); }
@@ -744,6 +857,7 @@ tapBtn('muteBtn', toggleMute);
 tapBtn('menuBtn', goTitle);
 tapBtn('quitBtn', goTitle);
 for (const b of modeBtns) b.addEventListener('click', e => { e.currentTarget.blur(); chooseMode(b.dataset.mode); });
+for (const b of ballBtns) b.addEventListener('click', e => { e.currentTarget.blur(); chooseBall(b.dataset.ball); });
 
 /* ---------------- physics (runs in small steps so it stays smooth and fair) ---------------- */
 function hitBlocks() {
@@ -815,6 +929,22 @@ function updateSky() {
   glowMat.color.copy(sunMat.color);
 }
 
+const camUp = () => CAM_UP + (R - 0.5) * 1.6;
+const camBack = () => CAM_BACK + (R - 0.5) * 2.2;
+// On tall phone screens the title camera tips down so the ball sits in the gap between the logo and the menu.
+let titleAim = null;                               // angle from screen centre to that gap, or null when not needed
+function measureTitle() {
+  titleAim = null;
+  if (camera.aspect >= 1.05 || ui.title.hidden) return;
+  const top = ui.title.firstElementChild.getBoundingClientRect().bottom, bot = $('modes').getBoundingClientRect().top;
+  const yf = (top + bot) / 2 / innerHeight;
+  titleAim = Math.atan((yf - 0.5) * 2 * Math.tan(fov * Math.PI / 360));
+}
+function lookWant(fy, base) {                      // how high the camera looks, relative to the slope
+  if (state !== 'title' || titleAim === null) return fy - base - 18 * SLOPE - 0.2;
+  const dy = camRelY - (fy - base), dz = camBack();
+  return camRelY - Math.tan(Math.atan2(dy, dz) - titleAim) * (dz + 18);
+}
 function titleShift() {
   if (camera.aspect < 1.05) return 0;               // phones: the menu sits under the ball already
   return -Math.min(4, 0.36 * 7.3 * Math.tan(fov * Math.PI / 360) * camera.aspect);
@@ -823,14 +953,14 @@ function updateCamera(dt) {
   const base = -SLOPE * s;
   const fy = (state === 'falling' || (state === 'over' && endKind === 'fall')) ? Math.max(y, fallY) : y;
   const ky = 1 - Math.exp(-dt * 6), kx = 1 - Math.exp(-dt * 7);
-  camRelY = lerp(camRelY, fy - base + CAM_UP, ky);
-  lookRelY = lerp(lookRelY, fy - base - 18 * SLOPE - 0.2, ky);
+  camRelY = lerp(camRelY, fy - base + camUp(), ky);
+  lookRelY = lerp(lookRelY, lookWant(fy, base), ky);
   const shift = state === 'title' ? titleShift() : 0, sway = state === 'title' ? Math.sin(clock * 0.6) * 0.5 : 0;
   camX = lerp(camX, x + shift + sway, kx);
   lookX = lerp(lookX, x + shift, Math.min(1, kx * 1.3));
   shake *= Math.exp(-dt * 5);
   const sh = shake * shake;
-  camera.position.set(camX + rand(-sh, sh), base + camRelY + rand(-sh, sh), -s + CAM_BACK);
+  camera.position.set(camX + rand(-sh, sh), base + camRelY + rand(-sh, sh), -s + camBack());
   look.set(lookX, base + lookRelY, -s - 18);
   camera.lookAt(look);
   roll = lerp(roll, state === 'play' ? -vx * 0.006 : 0, kx);
@@ -949,11 +1079,17 @@ function boot(data) {
   try { saved = JSON.parse(store.get('turbo-tumble-bests') || '{}') || {}; } catch (e) { saved = {}; }
   const fromHot = data.bests || {};
   for (const k of MODE_KEYS) bests[k] = Math.max(+saved[k] || 0, +fromHot[k] || 0) | 0;
+  try { bestBalls = JSON.parse(store.get('turbo-tumble-best-balls') || '{}') || {}; } catch (e) { bestBalls = {}; }
+  if (data.bestBalls) bestBalls = Object.assign({}, bestBalls, data.bestBalls);
+  ballKey = BALLS[data.ball] ? data.ball : BALLS[store.get('turbo-tumble-ball')] ? store.get('turbo-tumble-ball') : 'classic';
+  B = BALLS[ballKey];
   muted = typeof data.muted === 'boolean' ? data.muted : store.get('turbo-tumble-muted') === '1';
   drawMute();
   setMode(data.mode || store.get('turbo-tumble-mode') || 'normal');
+  measureTitle();
   resetWorld();
-  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({bests, mode: modeKey, muted})); } catch (e) { /* not in a claude page */ }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureTitle);   // logo size changes once the font loads
+  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({bests, bestBalls, mode: modeKey, ball: ballKey, muted})); } catch (e) { /* not in a claude page */ }
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 const hot = window.claude && window.claude.hot;
