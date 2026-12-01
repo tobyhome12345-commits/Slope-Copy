@@ -18,7 +18,8 @@ file works fine, and you don't need to install anything.
 
 ## How it works
 
-- The ball keeps speeding up, so it gets harder the farther you go.
+- It starts fast (about 80 km/h) and keeps speeding up to over 200 km/h. Tracks get skinnier and
+  the blocks pile up the farther you go. Good luck getting past 1,000 m!
 - Every 500 m you roll into a new zone with fresh colors: Peach Sunset, Mint Lagoon,
   Grape Galaxy, Lemon Fizz and Berry Storm.
 - Watch for sliding blocks, skinny bridges, zigzags, big jumps and hop pads.

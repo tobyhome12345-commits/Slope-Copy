@@ -131,14 +131,14 @@ const ANG = Math.atan(SLOPE), NY = Math.cos(ANG), NZ = -Math.sin(ANG); // track 
 const G = 36;                        // gravity
 const T = 1.4;                       // track thickness
 const RIM = 0.3, TILE = 3;           // edge stripe width, stripe length
-const V0 = 16, VMAX = 42, ACC = 0.0105;
-const LAT_ACC = 72, LAT_DAMP = 8;
+const V0 = 22, VMAX = 60, ACC = 0.02;
+const LAT_ACC = 90, LAT_DAMP = 9;
 const ZONE_LEN = 500, AHEAD = 300, BEHIND = 25;
 const CAM_UP = 3.7, CAM_BACK = 6.6;   // camera sits above and behind the ball
 
 const speedAt = s => Math.min(VMAX, V0 + ACC * Math.max(0, s));
-const latMaxAt = v => 9.5 + (v - V0) * 0.24;
-const diffAt = s => Math.min(1, Math.max(0, s) / 2600);
+const latMaxAt = v => 10 + (v - V0) * 0.24;
+const diffAt = s => Math.min(1, Math.max(0, s) / 1300);
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -296,7 +296,7 @@ function removeSeg(sg) {
 // a gap the ball flies over: the next platform is placed just under its flight path
 function addGap(L, w) {
   const v = speedAt(gen.s), t = L / v;
-  const reach = Math.min(latMaxAt(v) * t * 0.4, w * 0.3);
+  const reach = Math.min(latMaxAt(v) * t * 0.55, w * 0.45);
   gen.y -= SLOPE * L + 0.5 * G * t * t + rand(0.5, 1.0);
   gen.s += L;
   gen.x += rand(-reach, reach);
@@ -327,7 +327,7 @@ function fill(sg, sr, a, b, full, d) {
   if (len < 0.9) return 0;
   const h = rand(0.9, 1.4 + 0.6 * d), dep = rand(0.9, 1.5);
   if (full) { addOb(sg, sr, (a + b) / 2, len, h, dep, 0); return 1; }
-  if (Math.random() > 0.55 + 0.35 * d) return 0;
+  if (Math.random() > 0.7 + 0.3 * d) return 0;
   const w = Math.min(len, rand(1.2, 2.8));
   addOb(sg, sr, rand(a + w / 2, b - w / 2), w, h, dep, 0);
   return 1;
@@ -342,52 +342,52 @@ function addBlocks(sg, pad = 9) {
     const hw = lerp(sg.w0, sg.w1, t) / 2;
     const v = speedAt(sr);
     const reach = latMaxAt(v) * (sr - prev) / v * 0.45;
-    const lim = Math.max(0, hw - 1.3);
+    const lim = Math.max(0, hw - 1.05);
     let o = first ? rand(-1, 1) * Math.min(reach, hw * 0.4) : gen.lane + rand(-reach, reach);
     o = clamp(o, -lim, lim);
     let gapMul = 1;
-    if (d > 0.15 && hw > 2.8 && Math.random() < 0.1 + 0.25 * d) {
-      const w = rand(1.6, 2.2);
+    if (d > 0.05 && hw > 2.6 && Math.random() < 0.15 + 0.3 * d) {
+      const w = rand(1.6, 2.4);
       addOb(sg, sr, 0, w, rand(1.1, 1.8), rand(1, 1.4), hw - w / 2 - 0.15);
       gapMul = 1.4; first = true;
     } else {
       gen.lane = o;
-      const a = o - 1.3, b = o + 1.3, wall = Math.random() < 0.12 + 0.3 * d;
+      const a = o - 1.05, b = o + 1.05, wall = Math.random() < 0.25 + 0.35 * d;
       const n = fill(sg, sr, -hw, a, wall, d) + fill(sg, sr, b, hw, wall, d);
       if (!n) { if (a + hw > hw - b) fill(sg, sr, -hw, a, true, d); else fill(sg, sr, b, hw, true, d); }
       first = false;
     }
     prev = sr;
-    sr += rand(lerp(18, 11, d), lerp(26, 16, d)) * gapMul;
+    sr += v * rand(lerp(0.75, 0.4, d), lerp(1.0, 0.58, d)) * gapMul;
   }
 }
 
 function genPattern() {
   const d = diffAt(gen.s);
-  const W = lerp(9, 5.6, d) + rand(-0.5, 0.5);
+  const W = lerp(7.6, 4.4, d) + rand(-0.4, 0.4);
   const r = Math.random();
   if (r < 0.3) {                                    // straight run with blocks
     addBlocks(addSeg(rand(45, 75), gen.x, W));
   } else if (r < 0.5) {                             // track slides sideways
     const len = rand(34, 52);
-    const sg = addSeg(len, gen.x + coin() * drift(len, rand(4, 7 + 6 * d)), W);
-    if (Math.random() < 0.45 + 0.45 * d) addBlocks(sg);
+    const sg = addSeg(len, gen.x + coin() * drift(len, rand(4, 8 + 7 * d)), W);
+    if (Math.random() < 0.6 + 0.4 * d) addBlocks(sg);
   } else if (r < 0.64) {                            // big jump
-    addGap(rand(5, 8 + 6 * d), W);
+    addGap(rand(6, 10 + 8 * d), W);
     addBlocks(addSeg(rand(30, 44), gen.x, W), 14);
   } else if (r < 0.76) {                            // skinny bridge
-    const nw = lerp(3.6, 2.5, d);
+    const nw = lerp(3.0, 2.1, d);
     addSeg(12, gen.x, nw);
     const len = rand(24, 40);
     addSeg(len, gen.x + coin() * drift(len, rand(0, 2 + 2 * d)), nw);
     addSeg(12, gen.x, W);
   } else if (r < 0.88) {                            // hop pads
     const k = 3 + (Math.random() * 3 | 0);
-    for (let i = 0; i < k; i++) { addGap(rand(3.5, 5.5 + 3 * d), rand(4.2, 6.2)); addSeg(rand(10, 15), gen.x, gen.w); }
+    for (let i = 0; i < k; i++) { addGap(rand(4, 7 + 4 * d), rand(3.2, 5.2)); addSeg(rand(10, 15), gen.x, gen.w); }
   } else {                                          // zigzag
     let sg = coin();
     const n = 2 + (Math.random() * 2 | 0);
-    for (let i = 0; i < n; i++) { const len = rand(22, 32); addSeg(len, gen.x + sg * drift(len, rand(4, 6 + 5 * d)), W * 0.8); sg = -sg; }
+    for (let i = 0; i < n; i++) { const len = rand(22, 32); const z = addSeg(len, gen.x + sg * drift(len, rand(4, 6 + 6 * d)), W * 0.85); if (Math.random() < d * 0.6) addBlocks(z, 6); sg = -sg; }
   }
 }
 
@@ -537,8 +537,8 @@ const FALL_MSG = ['Whoops!', 'Bye bye, ball!', 'Into the sky!', 'So long!'];
 function resetWorld() {
   for (const sg of segs) removeSeg(sg);
   segs.length = 0;
-  gen = {s: -24, x: 0, y: 24 * SLOPE, w: 9.5, lane: 0};
-  addSeg(74, 0, 9.5);                               // calm starting runway
+  gen = {s: -24, x: 0, y: 24 * SLOPE, w: 8, lane: 0};
+  addSeg(54, 0, 8);                               // calm starting runway
   s = 0; x = 0; vx = 0; grounded = true;
   y = groundAt(0, 0) + R; vy = -V0 * SLOPE;
   generate();
@@ -574,7 +574,7 @@ function startFall() {
 function gameOver() {
   state = 'over'; overT = 0;
   const sc = Math.floor(scoreS), nb = sc > best;
-  if (nb) { best = sc; store.set('turbo-tumble-best', String(best)); sfx.best(); }
+  if (nb) { best = sc; store.set('turbo-tumble-hard-best', String(best)); sfx.best(); }
   ui.final.textContent = sc;
   ui.bestOver.textContent = best;
   ui.best.textContent = best;
@@ -682,7 +682,7 @@ function hitBlocks() {
       const qx = clamp(x, ox - o.w / 2, ox + o.w / 2) - x;
       const qs = clamp(s, o.s - o.d / 2, o.s + o.d / 2) - s;
       const qh = clamp(hb, 0, o.h) - hb;
-      if (qx * qx + qs * qs + qh * qh < (R * 0.88) ** 2) { crash(); return; }
+      if (qx * qx + qs * qs + qh * qh < (R * 0.95) ** 2) { crash(); return; }
     }
   }
 }
@@ -865,13 +865,13 @@ function frame(now) {
 /* ---------------- boot ---------------- */
 function boot(data) {
   data = data || {};
-  best = Math.max(+store.get('turbo-tumble-best') || 0, +data.best || 0) | 0;
+  best = Math.max(+store.get('turbo-tumble-hard-best') || 0, +data.hardBest || 0) | 0;
   muted = typeof data.muted === 'boolean' ? data.muted : store.get('turbo-tumble-muted') === '1';
   drawMute();
   ui.best.textContent = best;
   if (best > 0) { $('titleBestN').textContent = best; ui.titleBest.hidden = false; }
   resetWorld();
-  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({best, muted})); } catch (e) { /* not in a claude page */ }
+  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({hardBest: best, muted})); } catch (e) { /* not in a claude page */ }
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 const hot = window.claude && window.claude.hot;
