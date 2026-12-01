@@ -132,12 +132,12 @@ const G = 36;                        // gravity
 const T = 1.4;                       // track thickness
 const RIM = 0.3, TILE = 3;           // edge stripe width, stripe length
 const V0 = 22, VMAX = 60, ACC = 0.02;
-const LAT_ACC = 90, LAT_DAMP = 9;
+const LAT_GRIP = 5, LAT_DAMP = 13;   // steering builds up over ~0.2 s and stops quickly when you let go
 const ZONE_LEN = 500, AHEAD = 300, BEHIND = 25;
 const CAM_UP = 3.7, CAM_BACK = 6.6;   // camera sits above and behind the ball
 
 const speedAt = s => Math.min(VMAX, V0 + ACC * Math.max(0, s));
-const latMaxAt = v => 10 + (v - V0) * 0.24;
+const latMaxAt = v => 8.5 + (v - V0) * 0.22;
 const diffAt = s => Math.min(1, Math.max(0, s) / 1300);
 const rand = (a, b) => a + Math.random() * (b - a);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -296,7 +296,7 @@ function removeSeg(sg) {
 // a gap the ball flies over: the next platform is placed just under its flight path
 function addGap(L, w) {
   const v = speedAt(gen.s), t = L / v;
-  const reach = Math.min(latMaxAt(v) * t * 0.55, w * 0.45);
+  const reach = Math.min(latMaxAt(v) * t * 0.5, w * 0.45);
   gen.y -= SLOPE * L + 0.5 * G * t * t + rand(0.5, 1.0);
   gen.s += L;
   gen.x += rand(-reach, reach);
@@ -306,12 +306,12 @@ function addGap(L, w) {
 // how far the track may slide sideways and still be fair at this speed
 function drift(len, want) {
   const v = speedAt(gen.s);
-  return Math.min(want, 0.45 * latMaxAt(v) / v * len);
+  return Math.min(want, 0.4 * latMaxAt(v) / v * len);
 }
 
 function addOb(sg, ps, off, w, h, dep, amp) {
   const t = (ps - sg.s0) / (sg.s1 - sg.s0);
-  const o = {s: ps, off, w, h, d: dep, amp, om: rand(1.3, 2.2), ph: rand(0, 6.283), cx: lerp(sg.x0, sg.x1, t), gy: lerp(sg.y0, sg.y1, t)};
+  const o = {s: ps, off, w, h, d: dep, amp, om: amp ? Math.min(rand(1.2, 2.0), 0.5 * latMaxAt(speedAt(ps)) / amp) : 0, ph: rand(0, 6.283), cx: lerp(sg.x0, sg.x1, t), gy: lerp(sg.y0, sg.y1, t)};
   const m = new THREE.Mesh(boxGeo, matFor(amp ? sg.z.mover : sg.z.block));
   const k = (h + 0.3) / 2 - 0.3;
   m.scale.set(w, h + 0.3, dep);
@@ -341,12 +341,12 @@ function addBlocks(sg, pad = 9) {
     const t = (sr - sg.s0) / (sg.s1 - sg.s0);
     const hw = lerp(sg.w0, sg.w1, t) / 2;
     const v = speedAt(sr);
-    const reach = latMaxAt(v) * (sr - prev) / v * 0.45;
+    const reach = latMaxAt(v) * (sr - prev) / v * 0.4;
     const lim = Math.max(0, hw - 1.05);
     let o = first ? rand(-1, 1) * Math.min(reach, hw * 0.4) : gen.lane + rand(-reach, reach);
     o = clamp(o, -lim, lim);
     let gapMul = 1;
-    if (d > 0.05 && hw > 2.6 && Math.random() < 0.15 + 0.3 * d) {
+    if (d > 0.08 && hw > 2.6 && Math.random() < 0.15 + 0.3 * d) {
       const w = rand(1.6, 2.4);
       addOb(sg, sr, 0, w, rand(1.1, 1.8), rand(1, 1.4), hw - w / 2 - 0.15);
       gapMul = 1.4; first = true;
@@ -693,7 +693,7 @@ function step(h) {
   const v = speedAt(s), lm = latMaxAt(v);
   const inp = state === 'play' ? steer() : 0;
   if (inp) {
-    vx += inp * LAT_ACC * (vx * inp < 0 ? 1.8 : 1) * h;
+    vx += inp * lm * LAT_GRIP * (vx * inp < 0 ? 2 : 1) * h;
     vx = clamp(vx, -lm, lm);
   } else {
     vx *= Math.exp(-LAT_DAMP * h);
